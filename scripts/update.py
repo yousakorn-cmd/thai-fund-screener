@@ -466,6 +466,8 @@ def main():
     limit = int(os.environ.get("FUNDS_LIMIT") or 0)
     search = [x.strip() for x in (os.environ.get("SEARCH") or "").split(",") if x.strip()]
     if search:   # โหมดค้นหาชื่อกอง: พิมพ์รายการโครงการที่ตรงคำค้น แล้วจบ
+        summ = os.environ.get("GITHUB_STEP_SUMMARY")
+        out = ["| คำค้น | NAV | รหัส class | proj_id | ชื่อ |", "|---|---|---|---|---|"]
         for q in search:
             rows = get_all("/v2/fund/general-info/profiles", {"project_info": q}, max_pages=2)[:60]
             log(f"== ค้นหา '{q}': {len(rows)} แถว")
@@ -480,6 +482,11 @@ def main():
                 cls = (r.get("fund_class_name") or "").strip() or "main"
                 ok = "NAV" if "&" not in cls and nav_probe(r["proj_id"], cls) else "-"
                 log(f"   {ok:3} {r.get('proj_abbr_name')} | class={cls} | {r.get('proj_id')} | {(r.get('proj_name_th') or '')[:60]}")
+                if ok == "NAV":
+                    out.append(f"| {q} | ✓ | {cls} | {r.get('proj_id')} | {(r.get('proj_name_th') or '')[:60]} |")
+        if summ:
+            with open(summ, "a", encoding="utf-8") as fh:
+                fh.write("\n".join(out) + "\n")
         return
     only = [x.strip() for x in (os.environ.get("CODES") or "").split(",") if x.strip()]
     groups = {"test": only} if only else cfg["groups"]
