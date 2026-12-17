@@ -13,17 +13,33 @@
     "foreign": [
       "KFUS-A",
       "K-USXNDQ-A(A)",
-      "ONE-UGG-RA",
       "SCBNDQ(A)",
       "KT-WTAI-A",
-      "B-INNOTECH",
-      "KFGTECH-A",
       "K-CHANGE-A(A)",
-      "PRINCIPAL KEQ",
       "B-CNNEXT",
       "DAOL-CHIG",
       "SCBGOLD",
-      "I-10"
+      "K-INDIA-A(A)",
+      "SCBINDIA",
+      "KFINDIA-A",
+      "SCBVIET(A)",
+      "KT-VIETNAM-A",
+      "KFVIET-A",
+      "K-JPX-A(A)",
+      "SCBNK225",
+      "SCBJAPAN(A)",
+      "K-EUROPE-A(D)",
+      "SCBEUROPE(A)",
+      "MEURO-G",
+      "SCBKEQTG",
+      "SCBSEMI(A)",
+      "KKP SEMICON-H",
+      "LHSEMICON-A",
+      "SCBGHC",
+      "KFHEALTH-A",
+      "KT-HEALTHCARE-A",
+      "KFNDQ-A",
+      "KKP NDQ100-H"
     ],
     "debt": [
       "SCBTMF",
@@ -48,5 +64,90 @@
       "SCBCHA-SSF"
     ]
   },
-  "overrides": {}
+  "overrides": {
+    "K-INDIA-A(A)": {
+      "proj_id": "M0059_2554",
+      "class": "K-INDIA-A(A)"
+    },
+    "SCBINDIA": {
+      "proj_id": "M0065_2558",
+      "class": "SCBINDIA"
+    },
+    "KFINDIA-A": {
+      "proj_id": "M0418_2560",
+      "class": "KFINDIA-A"
+    },
+    "SCBVIET(A)": {
+      "proj_id": "M0539_2564",
+      "class": "SCBVIET(A)"
+    },
+    "KT-VIETNAM-A": {
+      "proj_id": "M0218_2565",
+      "class": "KT-VIETNAM-A"
+    },
+    "KFVIET-A": {
+      "proj_id": "M0107_2561",
+      "class": "KFVIET-A"
+    },
+    "K-JPX-A(A)": {
+      "proj_id": "M0074_2558",
+      "class": "K-JPX-A(A)"
+    },
+    "SCBNK225": {
+      "proj_id": "M0429_2556",
+      "class": "SCBNK225"
+    },
+    "SCBJAPAN(A)": {
+      "proj_id": "M0386_2564",
+      "class": "SCBJAPAN(A)"
+    },
+    "K-EUROPE-A(D)": {
+      "proj_id": "M0327_2556",
+      "class": "K-EUROPE-A(D)"
+    },
+    "SCBEUROPE(A)": {
+      "proj_id": "M0274_2564",
+      "class": "SCBEUROPE(A)"
+    },
+    "MEURO-G": {
+      "proj_id": "M0616_2563",
+      "class": "MEURO-G"
+    },
+    "SCBKEQTG": {
+      "proj_id": "M0559_2557",
+      "class": "SCBKEQTG"
+    },
+    "SCBSEMI(A)": {
+      "proj_id": "M0232_2564",
+      "class": "SCBSEMI(A)"
+    },
+    "KKP SEMICON-H": {
+      "proj_id": "M0241_2564",
+      "class": "KKP SEMICON-H"
+    },
+    "LHSEMICON-A": {
+      "proj_id": "M0227_2564",
+      "class": "LHSEMICON-A"
+    },
+    "SCBGHC": {
+      "proj_id": "M0449_2558",
+      "class": "SCBGHC"
+    },
+    "KFHEALTH-A": {
+      "proj_id": "M0316_2557",
+      "class": "KFHEALTH-A"
+    },
+    "KT-HEALTHCARE-A": {
+      "proj_id": "M0602_2558",
+      "class": "KT-HEALTHCARE-A"
+    },
+    "KFNDQ-A": {
+      "proj_id": "M0012_2566",
+      "class": "KFNDQ-A"
+    },
+    "KKP NDQ100-H": {
+      "proj_id": "M0530_2564",
+      "class": "KKP NDQ100-H"
+    }
+  }
 }
