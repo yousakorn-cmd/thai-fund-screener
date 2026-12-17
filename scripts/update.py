@@ -467,7 +467,7 @@ def main():
     search = [x.strip() for x in (os.environ.get("SEARCH") or "").split(",") if x.strip()]
     if search:   # โหมดค้นหาชื่อกอง: พิมพ์รายการโครงการที่ตรงคำค้น แล้วจบ
         for q in search:
-            rows = get_all("/v2/fund/general-info/profiles", {"project_info": q}, max_pages=10)
+            rows = get_all("/v2/fund/general-info/profiles", {"project_info": q}, max_pages=2)[:60]
             log(f"== ค้นหา '{q}': {len(rows)} แถว")
             seen = set()
             for r in rows:
