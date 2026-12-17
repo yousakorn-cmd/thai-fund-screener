@@ -209,32 +209,49 @@ def save_nav(code, rows):
             w.writerow([k, "" if nav is None else nav, "" if na is None else na])
 
 
-NAV_CHUNK = [365]  # ลดลงเองถ้า API ไม่รับช่วงวันที่ยาว
+CHUNK = {}  # ช่วงวันที่ต่อคำขอของแต่ละ endpoint (ลดลงเองถ้า API ไม่รับช่วงยาว)
+DEBUG = os.environ.get("DEBUG") == "1"
+
+
+def fetch_range(path, params, skey, ekey, start, end):
+    """ดึงข้อมูลช่วงวันที่ยาวเป็นช่วงสั้น ๆ คืน list ของ items (None ถ้า API ไม่รับพารามิเตอร์วันที่เลย)"""
+    out, s = [], start
+    CHUNK.setdefault(path, 365)
+    while s <= end:
+        e = min(end, s + dt.timedelta(days=CHUNK[path] - 1))
+        q = dict(params, **{skey: s.isoformat(), ekey: e.isoformat()})
+        try:
+            items = get_all(path, q)
+        except ApiError as err:
+            smaller = {365: 90, 90: 31, 31: 7}.get(CHUNK[path])
+            if err.code == 400 and smaller:
+                CHUNK[path] = smaller
+                log(f"  {path}: ลดช่วงวันที่ต่อคำขอเหลือ {smaller} วัน")
+                continue
+            if err.code == 400:
+                return None
+            raise
+        if DEBUG:
+            ds = sorted(str(i.get("nav_date") or i.get("book_close_date") or "")[:10] for i in items)
+            log(f"  [debug] {path} {s}..{e}: {len(items)} rows {ds[:1]}..{ds[-1:]}")
+        out += items
+        s = e + dt.timedelta(days=1)
+    return out
 
 
 def fetch_nav(ref, start, end):
     out = {}
-    s = start
-    while s <= end:  # ดึงเป็นช่วง ๆ กัน API จำกัดช่วงวันที่
-        e = min(end, s + dt.timedelta(days=NAV_CHUNK[0] - 1))
-        try:
-            items = get_all("/v2/fund/daily-info/nav", {
-                "proj_id": ref["proj_id"], "fund_class_name": ref["cls"],
-                "start_nav_date": s.isoformat(), "end_nav_date": e.isoformat()})
-        except ApiError as err:
-            smaller = {365: 90, 90: 30, 30: 7}.get(NAV_CHUNK[0])
-            if err.code == 400 and smaller and (e - s).days >= smaller:
-                NAV_CHUNK[0] = smaller
-                log(f"  ลดช่วงวันที่ต่อคำขอเหลือ {smaller} วัน")
-                continue
-            raise
-        for it in items:
-            if ref["cls"] and (it.get("fund_class_name") or "").strip() not in ("", ref["cls"]):
-                continue
-            nav = num(it.get("last_val"))
-            if nav and nav > 0:
-                out[str(it["nav_date"])[:10]] = (nav, num(it.get("net_asset")))
-        s = e + dt.timedelta(days=1)
+    items = fetch_range("/v2/fund/daily-info/nav",
+                        {"proj_id": ref["proj_id"], "fund_class_name": ref["cls"]},
+                        "start_nav_date", "end_nav_date", start, end)
+    if items is None:
+        raise RuntimeError("API ไม่รับช่วงวันที่ของ NAV")
+    for it in items:
+        if ref["cls"] and (it.get("fund_class_name") or "").strip() not in ("", ref["cls"]):
+            continue
+        nav = num(it.get("last_val"))
+        if nav and nav > 0:
+            out[str(it["nav_date"])[:10]] = (nav, num(it.get("net_asset")))
     return out
 
 
@@ -287,10 +304,12 @@ def update_meta(code, ref):
     risk = pick_latest(try_all("/v2/fund/factsheet/risk-spectrum", {"proj_id": pid, "latest": "true"}, 2))
     rs = (risk[0].get("risk_spectrum") if risk else "") or ""
     mrisk = re.match(r"RS(\d)", rs)
-    divs = try_all("/v2/fund/daily-info/dividend-history", {
-        "proj_id": pid, "class_abbr_name": cls,
-        "start_dividend_date": (TODAY - dt.timedelta(days=365 * HIST_YEARS + 60)).isoformat(),
-        "end_dividend_date": TODAY.isoformat()}, 5)
+    try:
+        divs = fetch_range("/v2/fund/daily-info/dividend-history", {"proj_id": pid, "class_abbr_name": cls},
+                           "start_dividend_date", "end_dividend_date",
+                           TODAY - dt.timedelta(days=365 * HIST_YEARS + 60), TODAY) or []
+    except ApiError:
+        divs = []
     if cls:
         divs = [x for x in divs if (x.get("class_abbr_name") or cls) == cls]
     amc = (pr.get("comp_name_th") or pr.get("comp_name_en") or pr.get("unique_id") or "")
@@ -404,8 +423,9 @@ def main():
     res_p = os.path.join(ROOT, "data", "resolved.json")
     resolved = jload(res_p, {})
     funds, errors = [], []
+    limit = int(os.environ.get("FUNDS_LIMIT") or 0)
     for g, codes in cfg["groups"].items():
-        for code in codes:
+        for code in (codes[:limit] if limit else codes):
             try:
                 ref = resolved.get(code) if code not in overrides else None
                 if not ref:
@@ -436,7 +456,14 @@ def main():
             except Exception as e:  # กองเดียวพังไม่ให้ทั้งรอบพัง
                 errors.append(f"{code}: {type(e).__name__}: {e}")
                 log("!!", errors[-1])
-    total = sum(len(v) for v in cfg["groups"].values())
+    total = sum(min(len(v), limit) if limit else len(v) for v in cfg["groups"].values())
+    if limit:
+        log(f"\nโหมดทดสอบ: {len(funds)}/{total} กอง ไม่เขียน docs/data.js")
+        for f in funds:
+            log(f"  {f['c']}: NAV {f['nav']} @ {f['dt']} ff={f['ff']} mf={f['mf']} ter={f['ter']} risk={f['risk']} 1Y={f.get('r1Y')} 3Y={f.get('r3Y')} sd3Y={f.get('sd3Y')} mdd={f.get('mdd')}")
+        for e in errors:
+            log("  -", e)
+        return
     if len(funds) < max(1, total * 0.6):
         sys.exit(f"ได้ข้อมูลแค่ {len(funds)}/{total} กอง จึงไม่อัปเดตหน้าเว็บ\n" + "\n".join(errors))
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=7)))

@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "30 23 * * *"   # 23:30 UTC = 06:30 น. เวลาไทย (GitHub อาจเริ่มช้ากว่านี้ได้หลายนาที)
   workflow_dispatch:        # กดรันเองได้จากแท็บ Actions
+    inputs:
+      debug:
+        description: "โหมดทดสอบ (ดึงแค่หมวดละ 1 กอง ไม่บันทึก)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,9 +32,12 @@ jobs:
         env:
           SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
           SEC_API_KEY2: ${{ secrets.SEC_API_KEY2 }}
+          DEBUG: ${{ inputs.debug && '1' || '' }}
+          FUNDS_LIMIT: ${{ inputs.debug && '1' || '' }}
         run: python scripts/update.py
 
       - name: บันทึกข้อมูลใหม่กลับเข้า repo
+        if: ${{ !inputs.debug }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
