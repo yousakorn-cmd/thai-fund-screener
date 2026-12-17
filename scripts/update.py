@@ -39,11 +39,26 @@ _last = [0.0]
 _key_i = [0]
 
 
+class Raw(str):
+    """ค่าที่ encode มาแล้ว (ใช้กับชื่อ class ที่มี & ซึ่ง API ถอดรหัสซ้ำสองรอบ)"""
+
+
+def class_variants(cls):
+    if not cls:
+        return [cls]
+    out = [cls]
+    if "&" in cls:
+        q1 = urllib.parse.quote(cls, safe="")
+        out.append(Raw(urllib.parse.quote(q1, safe="")))   # & -> %2526
+    return out
+
+
 def get(path, params=None):
     """GET หนึ่งหน้า คืน dict (หรือ None เมื่อ 204 ไม่มีข้อมูล)"""
     global CALLS
     q = {k: v for k, v in (params or {}).items() if v not in (None, "")}
-    url = BASE + path + ("?" + urllib.parse.urlencode(q) if q else "")
+    parts = [f"{k}={v}" if isinstance(v, Raw) else urllib.parse.urlencode({k: v}) for k, v in q.items()]
+    url = BASE + path + ("?" + "&".join(parts) if parts else "")
     for attempt in range(6):
         wait = 0.08 - (time.time() - _last[0])
         if wait > 0:
@@ -158,12 +173,15 @@ def candidates(code):
     return list(dict.fromkeys(out))
 
 
-def nav_classes(pid):
-    """ชื่อ class ที่มี NAV ในช่วง 60 วันล่าสุดของโครงการนี้ (ไม่กรอง class)"""
-    items = try_all("/v2/fund/daily-info/nav", {"proj_id": pid,
-                    "start_nav_date": (TODAY - dt.timedelta(days=60)).isoformat(),
-                    "end_nav_date": TODAY.isoformat()}, 3)
-    return sorted({(x.get("fund_class_name") or "").strip() for x in items})
+def nav_probe(pid, cls):
+    """คืนค่า class ที่ใช้เรียก NAV ได้จริง (อาจเป็นแบบ encode ซ้ำ) หรือ None"""
+    for v in class_variants(cls):
+        items = try_all("/v2/fund/daily-info/nav", {"proj_id": pid, "fund_class_name": v,
+                        "start_nav_date": (TODAY - dt.timedelta(days=60)).isoformat(),
+                        "end_nav_date": TODAY.isoformat()}, 1)
+        if items:
+            return v
+    return None
 
 
 def resolve(code, overrides):
@@ -179,26 +197,21 @@ def resolve(code, overrides):
             if k not in seen:
                 seen.add(k)
                 rows.append(r)
-    active = lambda r: 0 if not (r.get("cancel_date") or "").strip() else 1
-    rows.sort(key=active)
-    pids = []
-    for r in rows:   # class ตรงก่อน แล้วค่อยชื่อย่อโครงการ
-        if norm(r.get("fund_class_name")) == C and r["proj_id"] not in pids:
-            pids.append(r["proj_id"])
-    for r in rows:
-        if norm(r.get("proj_abbr_name")) == C and r["proj_id"] not in pids:
-            pids.append(r["proj_id"])
-    for pid in pids:
-        classes = nav_classes(pid)
-        named = [c for c in classes if c and c.lower() != "main"]
-        hit = [c for c in classes if norm(c) == C]
-        if hit:
-            return {"proj_id": pid, "cls": hit[0]}
-        if classes and not named:          # กองเดียว ไม่มี class
-            return {"proj_id": pid, "cls": classes[0] or None}
-        if len(named) == 1 and any(norm(r.get("proj_abbr_name")) == C for r in rows if r["proj_id"] == pid):
-            return {"proj_id": pid, "cls": named[0]}
-        log(f"  {code}: {pid} มี NAV class {classes} ไม่ตรงรหัส")
+    rows.sort(key=lambda r: 0 if not (r.get("cancel_date") or "").strip() else 1)
+    tries = []
+    for r in rows:   # 1) ชื่อ class ตรงกับรหัสกอง
+        if norm(r.get("fund_class_name")) == C:
+            tries.append((r["proj_id"], r.get("fund_class_name")))
+    for r in rows:   # 2) ชื่อย่อโครงการตรง → กองเดียว (main) หรือ class เดียว
+        if norm(r.get("proj_abbr_name")) == C:
+            cl = sorted({(x.get("fund_class_name") or "").strip() for x in rows if x["proj_id"] == r["proj_id"]} - {""})
+            for c in (["main"] if not cl or "main" in cl else cl[:1] if len(cl) == 1 else []):
+                tries.append((r["proj_id"], c))
+    for pid, cls in dict.fromkeys(tries):
+        v = nav_probe(pid, cls)
+        if v:
+            return {"proj_id": pid, "cls": str(v), "enc": isinstance(v, Raw)}
+        log(f"  {code}: {pid}/{cls} ไม่มี NAV ช่วง 60 วันล่าสุด")
     if DEBUG:
         for r in rows[:15]:
             log(f"  [debug] profile {r.get('proj_id')} abbr={r.get('proj_abbr_name')} class={r.get('fund_class_name')} "
@@ -262,18 +275,20 @@ def fetch_range(path, params, skey, ekey, start, end):
     return out
 
 
+def qcls(ref):
+    c = ref.get("cls")
+    if c and ref.get("enc"):
+        return Raw(urllib.parse.quote(urllib.parse.quote(c, safe=""), safe=""))
+    return c
+
+
 def fetch_nav(ref, start, end):
     out = {}
     items = fetch_range("/v2/fund/daily-info/nav",
-                        {"proj_id": ref["proj_id"], "fund_class_name": ref["cls"]},
+                        {"proj_id": ref["proj_id"], "fund_class_name": qcls(ref)},
                         "start_nav_date", "end_nav_date", start, end)
     if items is None:
         raise RuntimeError("API ไม่รับช่วงวันที่ของ NAV")
-    if not items and ref["cls"]:
-        probe = fetch_range("/v2/fund/daily-info/nav", {"proj_id": ref["proj_id"]},
-                            "start_nav_date", "end_nav_date", end - dt.timedelta(days=30), end) or []
-        seen = sorted({(i.get("fund_class_name") or "") for i in probe})
-        log(f"  ไม่มี NAV ของ class '{ref['cls']}' ใน {ref['proj_id']} (class ที่พบ: {seen})")
     for it in items:
         if ref["cls"] and (it.get("fund_class_name") or "").strip() not in ("", ref["cls"]):
             continue
@@ -326,9 +341,9 @@ def update_meta(code, ref):
     prof = get_all("/v2/fund/general-info/profiles", {"project_info": pid}, max_pages=3)
     prof = [r for r in prof if r.get("proj_id") == pid]
     pr = next((r for r in prof if cls and (r.get("fund_class_name") or "").strip() == cls), prof[0] if prof else {})
-    fees = pick_latest(try_all("/v2/fund/factsheet/fees", {"proj_id": pid, "fund_class_name": cls, "latest": "true"}, 3))
+    fees = pick_latest(try_all("/v2/fund/factsheet/fees", {"proj_id": pid, "fund_class_name": qcls(ref), "latest": "true"}, 3))
     if not fees:
-        fees = try_all("/v2/fund/general-info/mutual-fund-fees", {"proj_id": pid, "fund_class_name": cls}, 3)
+        fees = try_all("/v2/fund/general-info/mutual-fund-fees", {"proj_id": pid, "fund_class_name": qcls(ref)}, 3)
     risk = pick_latest(try_all("/v2/fund/factsheet/risk-spectrum", {"proj_id": pid, "latest": "true"}, 2))
     rs = (risk[0].get("risk_spectrum") if risk else "") or ""
     mrisk = re.match(r"RS(\d)", rs)
