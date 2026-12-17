@@ -207,5 +207,35 @@
  "KKP NDQ100-H": {
   "proj_id": "M0530_2564",
   "cls": "KKP NDQ100-H"
+ },
+ "KFCASH-A": {
+  "proj_id": "M0718_2546",
+  "cls": "KFCASH-A",
+  "enc": false
+ },
+ "K-CASH-A": {
+  "proj_id": "M0705_2548",
+  "cls": "K-CASH-A",
+  "enc": false
+ },
+ "MT25-ThaiESG": {
+  "proj_id": "M0836_2566",
+  "cls": "main",
+  "enc": false
+ },
+ "SCBTP(ThaiESGE)": {
+  "proj_id": "M0850_2566",
+  "cls": "SCBTP(ThaiESGE)",
+  "enc": false
+ },
+ "KTESG50-ThaiESG": {
+  "proj_id": "M0854_2566",
+  "cls": "KTESG50-ThaiESG",
+  "enc": false
+ },
+ "KTAG-ThaiESG": {
+  "proj_id": "M0821_2566",
+  "cls": "KTAG-ThaiESG",
+  "enc": false
  }
 }
