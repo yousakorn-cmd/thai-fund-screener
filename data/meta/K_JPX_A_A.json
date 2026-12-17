@@ -1,0 +1,15 @@
+{
+ "fetched": "2026-12-17",
+ "name": "กองทุนเปิดเค ดัชนีหุ้นญี่ปุ่น",
+ "amc": "กสิกรไทย",
+ "cat": "ตราสารทุน",
+ "fe": "NEXT FUNDS TOPIX Exchange Traded Fund",
+ "fx": "ดุลยพินิจ (dynamic hedging) (0%-105% ของมูลค่าความเสี่ยง)",
+ "tax": "",
+ "risk": 6,
+ "risk_raw": "RS6",
+ "ff": 0.0,
+ "mf": 0.54,
+ "ter": 0.71,
+ "divs": []
+}

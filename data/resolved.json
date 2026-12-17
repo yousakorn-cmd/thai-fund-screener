@@ -123,5 +123,89 @@
   "proj_id": "M0005_2558",
   "cls": "SCBCHA-SSF",
   "enc": false
+ },
+ "K-INDIA-A(A)": {
+  "proj_id": "M0059_2554",
+  "cls": "K-INDIA-A(A)"
+ },
+ "SCBINDIA": {
+  "proj_id": "M0065_2558",
+  "cls": "SCBINDIA"
+ },
+ "KFINDIA-A": {
+  "proj_id": "M0418_2560",
+  "cls": "KFINDIA-A"
+ },
+ "SCBVIET(A)": {
+  "proj_id": "M0539_2564",
+  "cls": "SCBVIET(A)"
+ },
+ "KT-VIETNAM-A": {
+  "proj_id": "M0218_2565",
+  "cls": "KT-VIETNAM-A"
+ },
+ "KFVIET-A": {
+  "proj_id": "M0107_2561",
+  "cls": "KFVIET-A"
+ },
+ "K-JPX-A(A)": {
+  "proj_id": "M0074_2558",
+  "cls": "K-JPX-A(A)"
+ },
+ "SCBNK225": {
+  "proj_id": "M0429_2556",
+  "cls": "SCBNK225"
+ },
+ "SCBJAPAN(A)": {
+  "proj_id": "M0386_2564",
+  "cls": "SCBJAPAN(A)"
+ },
+ "K-EUROPE-A(D)": {
+  "proj_id": "M0327_2556",
+  "cls": "K-EUROPE-A(D)"
+ },
+ "SCBEUROPE(A)": {
+  "proj_id": "M0274_2564",
+  "cls": "SCBEUROPE(A)"
+ },
+ "MEURO-G": {
+  "proj_id": "M0616_2563",
+  "cls": "MEURO-G"
+ },
+ "SCBKEQTG": {
+  "proj_id": "M0559_2557",
+  "cls": "SCBKEQTG"
+ },
+ "SCBSEMI(A)": {
+  "proj_id": "M0232_2564",
+  "cls": "SCBSEMI(A)"
+ },
+ "KKP SEMICON-H": {
+  "proj_id": "M0241_2564",
+  "cls": "KKP SEMICON-H"
+ },
+ "LHSEMICON-A": {
+  "proj_id": "M0227_2564",
+  "cls": "LHSEMICON-A"
+ },
+ "SCBGHC": {
+  "proj_id": "M0449_2558",
+  "cls": "SCBGHC"
+ },
+ "KFHEALTH-A": {
+  "proj_id": "M0316_2557",
+  "cls": "KFHEALTH-A"
+ },
+ "KT-HEALTHCARE-A": {
+  "proj_id": "M0602_2558",
+  "cls": "KT-HEALTHCARE-A"
+ },
+ "KFNDQ-A": {
+  "proj_id": "M0012_2566",
+  "cls": "KFNDQ-A"
+ },
+ "KKP NDQ100-H": {
+  "proj_id": "M0530_2564",
+  "cls": "KKP NDQ100-H"
  }
 }

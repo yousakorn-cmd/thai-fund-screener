@@ -1,0 +1,15 @@
+{
+ "fetched": "2026-12-17",
+ "name": "กองทุนเปิดไทยพาณิชย์ หุ้นญี่ปุ่น แอคทีฟ",
+ "amc": "ไทยพาณิชย์",
+ "cat": "ตราสารทุน",
+ "fe": "Goldman Sachs Japan Equity Partners Portfolio",
+ "fx": "ดุลยพินิจ (dynamic hedging) (0%-105% ของมูลค่าความเสี่ยง)",
+ "tax": "",
+ "risk": 6,
+ "risk_raw": "RS6",
+ "ff": 1.5,
+ "mf": 1.07,
+ "ter": 1.17,
+ "divs": []
+}

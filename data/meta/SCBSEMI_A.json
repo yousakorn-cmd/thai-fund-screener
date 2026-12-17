@@ -1,0 +1,15 @@
+{
+ "fetched": "2026-12-17",
+ "name": "กองทุนเปิดไทยพาณิชย์ Semiconductor",
+ "amc": "ไทยพาณิชย์",
+ "cat": "ตราสารทุน",
+ "fe": "VanEck Semiconductor UCITS ETF",
+ "fx": "ดุลยพินิจ (dynamic hedging) (0%-105% ของมูลค่าความเสี่ยง)",
+ "tax": "",
+ "risk": 7,
+ "risk_raw": "RS7",
+ "ff": 1.07,
+ "mf": 1.07,
+ "ter": 1.16,
+ "divs": []
+}
