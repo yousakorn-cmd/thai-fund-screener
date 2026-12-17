@@ -158,47 +158,51 @@ def candidates(code):
     return list(dict.fromkeys(out))
 
 
-def has_recent_nav(pid, cls):
-    end = TODAY
-    items = try_all("/v2/fund/daily-info/nav", {"proj_id": pid, "fund_class_name": cls,
-                    "start_nav_date": (end - dt.timedelta(days=60)).isoformat(), "end_nav_date": end.isoformat()}, 1)
-    return bool(items)
+def nav_classes(pid):
+    """ชื่อ class ที่มี NAV ในช่วง 60 วันล่าสุดของโครงการนี้ (ไม่กรอง class)"""
+    items = try_all("/v2/fund/daily-info/nav", {"proj_id": pid,
+                    "start_nav_date": (TODAY - dt.timedelta(days=60)).isoformat(),
+                    "end_nav_date": TODAY.isoformat()}, 3)
+    return sorted({(x.get("fund_class_name") or "").strip() for x in items})
 
 
 def resolve(code, overrides):
     if code in overrides:
         o = overrides[code]
         return {"proj_id": o["proj_id"], "cls": o.get("class") or None}
-    C = code.upper().replace(" ", "")
-    norm = lambda x: (x or "").upper().replace(" ", "")
-    tried = set()
+    norm = lambda x: re.sub(r"[\s\-_()]", "", (x or "").upper())
+    C = norm(code)
+    rows, seen = [], set()
     for q in candidates(code):
-        rows = get_all("/v2/fund/general-info/profiles", {"project_info": q}, max_pages=10)
-        cands = []
-        # 1) ชื่อ class ตรงกับรหัสกอง
-        for r in rows:
-            cls = (r.get("fund_class_name") or "").strip()
-            if cls and norm(cls) == C:
-                cands.append((r["proj_id"], cls))
-        # 2) ชื่อย่อโครงการตรงกับรหัสกอง
-        for r in rows:
-            if norm(r.get("proj_abbr_name")) == C:
-                same = [x for x in rows if x.get("proj_id") == r["proj_id"]]
-                classes = sorted({(x.get("fund_class_name") or "").strip() for x in same} - {""})
-                if not classes:
-                    cands.append((r["proj_id"], None))
-                elif len(classes) == 1:
-                    cands.append((r["proj_id"], classes[0]))
-                elif "main" in classes:
-                    cands.append((r["proj_id"], "main"))
-        # เลือกตัวที่ยังมี NAV ล่าสุด (โครงการเก่าที่เลิกไปแล้วจะไม่มี)
-        for pid, cls in dict.fromkeys(cands):
-            if (pid, cls) in tried:
-                continue
-            tried.add((pid, cls))
-            if has_recent_nav(pid, cls):
-                return {"proj_id": pid, "cls": cls}
-            log(f"  {code}: {pid}/{cls} ไม่มี NAV ช่วงล่าสุด ข้ามไป")
+        for r in get_all("/v2/fund/general-info/profiles", {"project_info": q}, max_pages=10):
+            k = (r.get("proj_id"), r.get("fund_class_name"))
+            if k not in seen:
+                seen.add(k)
+                rows.append(r)
+    active = lambda r: 0 if not (r.get("cancel_date") or "").strip() else 1
+    rows.sort(key=active)
+    pids = []
+    for r in rows:   # class ตรงก่อน แล้วค่อยชื่อย่อโครงการ
+        if norm(r.get("fund_class_name")) == C and r["proj_id"] not in pids:
+            pids.append(r["proj_id"])
+    for r in rows:
+        if norm(r.get("proj_abbr_name")) == C and r["proj_id"] not in pids:
+            pids.append(r["proj_id"])
+    for pid in pids:
+        classes = nav_classes(pid)
+        named = [c for c in classes if c and c.lower() != "main"]
+        hit = [c for c in classes if norm(c) == C]
+        if hit:
+            return {"proj_id": pid, "cls": hit[0]}
+        if classes and not named:          # กองเดียว ไม่มี class
+            return {"proj_id": pid, "cls": classes[0] or None}
+        if len(named) == 1 and any(norm(r.get("proj_abbr_name")) == C for r in rows if r["proj_id"] == pid):
+            return {"proj_id": pid, "cls": named[0]}
+        log(f"  {code}: {pid} มี NAV class {classes} ไม่ตรงรหัส")
+    if DEBUG:
+        for r in rows[:15]:
+            log(f"  [debug] profile {r.get('proj_id')} abbr={r.get('proj_abbr_name')} class={r.get('fund_class_name')} "
+                f"status={r.get('fund_status')} cancel={r.get('cancel_date')}")
     return None
 
 
