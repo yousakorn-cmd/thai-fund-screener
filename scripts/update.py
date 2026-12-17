@@ -29,6 +29,12 @@ def log(*a):
 
 
 # ---------------------------------------------------------------- HTTP
+class ApiError(Exception):
+    def __init__(self, code, body):
+        super().__init__(f"HTTP {code}: {body[:120]}")
+        self.code = code
+
+
 _last = [0.0]
 _key_i = [0]
 
@@ -67,11 +73,24 @@ def get(path, params=None):
                 continue
             if e.code in (401, 403):
                 sys.exit(f"HTTP {e.code}: API key ไม่ถูกต้อง หรือยังไม่ได้ subscribe API นี้ ({path})")
-            raise
+            try:
+                body = e.read().decode("utf-8", "replace")[:300]
+            except Exception:
+                body = ""
+            log(f"  HTTP {e.code} {path} {q} -> {body}")
+            raise ApiError(e.code, body)
         except (urllib.error.URLError, TimeoutError) as e:
             log(f"  เชื่อมต่อไม่ได้ ({e}) ลองใหม่")
             time.sleep(2 ** attempt)
     raise RuntimeError(f"เรียก API ไม่สำเร็จหลายครั้ง: {url}")
+
+
+def try_all(path, params=None, max_pages=5):
+    """เหมือน get_all แต่ถ้า API ตอบ 4xx ให้คืนค่าว่าง (ใช้กับข้อมูลเสริม)"""
+    try:
+        return get_all(path, params, max_pages)
+    except ApiError:
+        return []
 
 
 def get_all(path, params=None, max_pages=200):
@@ -190,14 +209,25 @@ def save_nav(code, rows):
             w.writerow([k, "" if nav is None else nav, "" if na is None else na])
 
 
+NAV_CHUNK = [365]  # ลดลงเองถ้า API ไม่รับช่วงวันที่ยาว
+
+
 def fetch_nav(ref, start, end):
     out = {}
     s = start
-    while s <= end:  # ดึงทีละ 1 ปี กัน API จำกัดช่วงวันที่
-        e = min(end, s + dt.timedelta(days=365))
-        items = get_all("/v2/fund/daily-info/nav", {
-            "proj_id": ref["proj_id"], "fund_class_name": ref["cls"],
-            "start_nav_date": s.isoformat(), "end_nav_date": e.isoformat()})
+    while s <= end:  # ดึงเป็นช่วง ๆ กัน API จำกัดช่วงวันที่
+        e = min(end, s + dt.timedelta(days=NAV_CHUNK[0] - 1))
+        try:
+            items = get_all("/v2/fund/daily-info/nav", {
+                "proj_id": ref["proj_id"], "fund_class_name": ref["cls"],
+                "start_nav_date": s.isoformat(), "end_nav_date": e.isoformat()})
+        except ApiError as err:
+            smaller = {365: 90, 90: 30, 30: 7}.get(NAV_CHUNK[0])
+            if err.code == 400 and smaller and (e - s).days >= smaller:
+                NAV_CHUNK[0] = smaller
+                log(f"  ลดช่วงวันที่ต่อคำขอเหลือ {smaller} วัน")
+                continue
+            raise
         for it in items:
             if ref["cls"] and (it.get("fund_class_name") or "").strip() not in ("", ref["cls"]):
                 continue
@@ -251,13 +281,13 @@ def update_meta(code, ref):
     prof = get_all("/v2/fund/general-info/profiles", {"project_info": pid}, max_pages=3)
     prof = [r for r in prof if r.get("proj_id") == pid]
     pr = next((r for r in prof if cls and (r.get("fund_class_name") or "").strip() == cls), prof[0] if prof else {})
-    fees = pick_latest(get_all("/v2/fund/factsheet/fees", {"proj_id": pid, "fund_class_name": cls, "latest": "true"}, 3))
+    fees = pick_latest(try_all("/v2/fund/factsheet/fees", {"proj_id": pid, "fund_class_name": cls, "latest": "true"}, 3))
     if not fees:
-        fees = get_all("/v2/fund/general-info/mutual-fund-fees", {"proj_id": pid, "fund_class_name": cls}, 3)
-    risk = pick_latest(get_all("/v2/fund/factsheet/risk-spectrum", {"proj_id": pid, "latest": "true"}, 2))
+        fees = try_all("/v2/fund/general-info/mutual-fund-fees", {"proj_id": pid, "fund_class_name": cls}, 3)
+    risk = pick_latest(try_all("/v2/fund/factsheet/risk-spectrum", {"proj_id": pid, "latest": "true"}, 2))
     rs = (risk[0].get("risk_spectrum") if risk else "") or ""
     mrisk = re.match(r"RS(\d)", rs)
-    divs = get_all("/v2/fund/daily-info/dividend-history", {
+    divs = try_all("/v2/fund/daily-info/dividend-history", {
         "proj_id": pid, "class_abbr_name": cls,
         "start_dividend_date": (TODAY - dt.timedelta(days=365 * HIST_YEARS + 60)).isoformat(),
         "end_dividend_date": TODAY.isoformat()}, 5)
