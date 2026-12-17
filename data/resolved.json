@@ -1,0 +1,127 @@
+{
+ "ES-SET50-A": {
+  "proj_id": "M0041_2543",
+  "cls": "ES-SET50-A",
+  "enc": false
+ },
+ "SCBSET50": {
+  "proj_id": "M0597_2552",
+  "cls": "SCBSET50",
+  "enc": false
+ },
+ "K-SET50": {
+  "proj_id": "M0209_2548",
+  "cls": "main",
+  "enc": false
+ },
+ "KFSDIV": {
+  "proj_id": "M0081_2550",
+  "cls": "main",
+  "enc": false
+ },
+ "KTSE": {
+  "proj_id": "M0526_2546",
+  "cls": "main",
+  "enc": false
+ },
+ "SCBDV": {
+  "proj_id": "M0452_2546",
+  "cls": "SCBDV",
+  "enc": false
+ },
+ "K-STAR-A(A)": {
+  "proj_id": "M0159_2549",
+  "cls": "K-STAR-A(A)",
+  "enc": false
+ },
+ "KFUS-A": {
+  "proj_id": "M0301_2554",
+  "cls": "KFUS-A",
+  "enc": false
+ },
+ "K-USXNDQ-A(A)": {
+  "proj_id": "M0369_2555",
+  "cls": "K-USXNDQ-A(A)",
+  "enc": false
+ },
+ "SCBNDQ(A)": {
+  "proj_id": "M0311_2564",
+  "cls": "SCBNDQ(A)",
+  "enc": false
+ },
+ "KT-WTAI-A": {
+  "proj_id": "M0141_2561",
+  "cls": "KT-WTAI-A",
+  "enc": false
+ },
+ "K-CHANGE-A(A)": {
+  "proj_id": "M0131_2562",
+  "cls": "K-CHANGE-A(A)",
+  "enc": false
+ },
+ "B-CNNEXT": {
+  "proj_id": "M0577_2568",
+  "cls": "main",
+  "enc": false
+ },
+ "DAOL-CHIG": {
+  "proj_id": "M0300_2563",
+  "cls": "main",
+  "enc": false
+ },
+ "SCBGOLD": {
+  "proj_id": "M0241_2554",
+  "cls": "SCBGOLD",
+  "enc": false
+ },
+ "SCBTMF": {
+  "proj_id": "M0306_2552",
+  "cls": "main",
+  "enc": false
+ },
+ "K-FIXED-A": {
+  "proj_id": "M0017_2538",
+  "cls": "K-FIXED-A",
+  "enc": false
+ },
+ "KFSMART-A": {
+  "proj_id": "M0167_2559",
+  "cls": "KFSMART-A",
+  "enc": false
+ },
+ "K-SF-A": {
+  "proj_id": "M0377_2556",
+  "cls": "K-SF-A",
+  "enc": false
+ },
+ "KFUSRMF": {
+  "proj_id": "M0385_2564",
+  "cls": "main",
+  "enc": false
+ },
+ "KFGTECHRMF": {
+  "proj_id": "M0488_2560",
+  "cls": "main",
+  "enc": false
+ },
+ "KTMUNG-RMF": {
+  "proj_id": "M0428_2561",
+  "cls": "main",
+  "enc": false
+ },
+ "K-USXNDQRMF": {
+  "proj_id": "M0592_2567",
+  "cls": "main",
+  "enc": false
+ },
+ "K-STAR-SSF": {
+  "proj_id": "M0159_2549",
+  "cls": "K-STAR-SSF",
+  "enc": false
+ },
+ "SCBCHA-SSF": {
+  "proj_id": "M0005_2558",
+  "cls": "SCBCHA-SSF",
+  "enc": false
+ }
+}
