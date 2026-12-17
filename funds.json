@@ -1,56 +1,52 @@
 {
- "_comment": "รายชื่อกองที่ติดตาม แยกตามหมวด ใส่รหัสกองแบบที่เห็นในแอปธนาคาร/บลจ. (เช่น K-USXNDQ-A(A)). ถ้าสคริปต์หากองไม่เจอ ให้ใส่ proj_id และ class เองในส่วน overrides",
- "groups": {
-  "thai_eq": [
-   "ES-SET50-A",
-   "SCBSET50",
-   "K-SET50",
-   "KFSDIV",
-   "KTSE",
-   "SCBDV",
-   "K-STAR-A(A)"
-  ],
-  "foreign": [
-   "SCBS&P500",
-   "KFUS-A",
-   "K-USXNDQ-A(A)",
-   "ONE-UGG-RA",
-   "SCBNDQ(A)",
-   "KT-WTAI-A",
-   "B-INNOTECH",
-   "KFGTECH-A",
-   "K-CHANGE-A(A)",
-   "PRINCIPAL KEQ",
-   "B-CNNEXT",
-   "DAOL-CHIG",
-   "SCBGOLD",
-   "I-10"
-  ],
-  "debt": [
-   "SCBTMF",
-   "KFCASH-A",
-   "K-CASH-A",
-   "K-FIXED-A",
-   "SCBFIXEDA",
-   "KFSMART-A",
-   "K-SF-A"
-  ],
-  "tax": [
-   "TDSThaiESG-D",
-   "MT25-ThaiESG",
-   "SCBTP(ThaiESGE)",
-   "KTESG50-ThaiESG",
-   "KFTHAIESGD",
-   "KTAG-ThaiESG",
-   "SCBRMS&P500",
-   "KFUSRMF",
-   "KFGTECHRMF",
-   "KTMUNG-RMF",
-   "K-USXNDQRMF",
-   "SCBS&P500-SSF",
-   "K-STAR-SSF",
-   "SCBCHA-SSF"
-  ]
- },
- "overrides": {}
+  "_comment": "รายชื่อกองที่ติดตาม แยกตามหมวด ใส่รหัสกองแบบที่เห็นในแอปธนาคาร/บลจ. (เช่น K-USXNDQ-A(A)). ถ้าสคริปต์หากองไม่เจอ ให้ใส่ proj_id และ class เองในส่วน overrides | หมายเหตุ: กองที่ชื่อ class มีเครื่องหมาย & (เช่น SCBS&P500) ดึง NAV จาก API ก.ล.ต. ไม่ได้ จึงไม่ได้ใส่ไว้",
+  "groups": {
+    "thai_eq": [
+      "ES-SET50-A",
+      "SCBSET50",
+      "K-SET50",
+      "KFSDIV",
+      "KTSE",
+      "SCBDV",
+      "K-STAR-A(A)"
+    ],
+    "foreign": [
+      "KFUS-A",
+      "K-USXNDQ-A(A)",
+      "ONE-UGG-RA",
+      "SCBNDQ(A)",
+      "KT-WTAI-A",
+      "B-INNOTECH",
+      "KFGTECH-A",
+      "K-CHANGE-A(A)",
+      "PRINCIPAL KEQ",
+      "B-CNNEXT",
+      "DAOL-CHIG",
+      "SCBGOLD",
+      "I-10"
+    ],
+    "debt": [
+      "SCBTMF",
+      "KFCASH-A",
+      "K-CASH-A",
+      "K-FIXED-A",
+      "SCBFIXEDA",
+      "KFSMART-A",
+      "K-SF-A"
+    ],
+    "tax": [
+      "MT25-ThaiESG",
+      "SCBTP(ThaiESGE)",
+      "KTESG50-ThaiESG",
+      "KFTHAIESGD",
+      "KTAG-ThaiESG",
+      "KFUSRMF",
+      "KFGTECHRMF",
+      "KTMUNG-RMF",
+      "K-USXNDQRMF",
+      "K-STAR-SSF",
+      "SCBCHA-SSF"
+    ]
+  },
+  "overrides": {}
 }
