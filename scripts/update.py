@@ -246,6 +246,11 @@ def fetch_nav(ref, start, end):
                         "start_nav_date", "end_nav_date", start, end)
     if items is None:
         raise RuntimeError("API ไม่รับช่วงวันที่ของ NAV")
+    if not items and ref["cls"]:
+        probe = fetch_range("/v2/fund/daily-info/nav", {"proj_id": ref["proj_id"]},
+                            "start_nav_date", "end_nav_date", end - dt.timedelta(days=30), end) or []
+        seen = sorted({(i.get("fund_class_name") or "") for i in probe})
+        log(f"  ไม่มี NAV ของ class '{ref['cls']}' ใน {ref['proj_id']} (class ที่พบ: {seen})")
     for it in items:
         if ref["cls"] and (it.get("fund_class_name") or "").strip() not in ("", ref["cls"]):
             continue
@@ -304,14 +309,11 @@ def update_meta(code, ref):
     risk = pick_latest(try_all("/v2/fund/factsheet/risk-spectrum", {"proj_id": pid, "latest": "true"}, 2))
     rs = (risk[0].get("risk_spectrum") if risk else "") or ""
     mrisk = re.match(r"RS(\d)", rs)
-    try:
-        divs = fetch_range("/v2/fund/daily-info/dividend-history", {"proj_id": pid, "class_abbr_name": cls},
-                           "start_dividend_date", "end_dividend_date",
-                           TODAY - dt.timedelta(days=365 * HIST_YEARS + 60), TODAY) or []
-    except ApiError:
-        divs = []
+    divs = try_all("/v2/fund/daily-info/dividend-history", {"proj_id": pid}, 10)
+    cutoff = (TODAY - dt.timedelta(days=365 * HIST_YEARS + 60)).isoformat()
+    divs = [x for x in divs if str(x.get("book_close_date") or x.get("dividend_date") or "")[:10] >= cutoff]
     if cls:
-        divs = [x for x in divs if (x.get("class_abbr_name") or cls) == cls]
+        divs = [x for x in divs if (x.get("class_abbr_name") or cls) in (cls, "main")]
     amc = (pr.get("comp_name_th") or pr.get("comp_name_en") or pr.get("unique_id") or "")
     amc = re.sub(r"^บริษัท(หลักทรัพย์จัดการกองทุน)?\s*|\s*จำกัด.*$", "", amc).strip()
     m = {
@@ -436,6 +438,8 @@ def main():
                         continue
                     resolved[code] = ref
                     jsave(res_p, resolved)
+                if DEBUG:
+                    log(f"  [debug] {code} -> {ref}")
                 rows = update_nav(code, ref)
                 if not rows:
                     errors.append(f"{code}: ไม่มีข้อมูล NAV")
