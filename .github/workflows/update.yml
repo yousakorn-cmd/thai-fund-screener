@@ -1,0 +1,42 @@
+name: อัปเดตข้อมูลกองทุนรายวัน
+
+on:
+  schedule:
+    - cron: "30 23 * * *"   # 23:30 UTC = 06:30 น. เวลาไทย (GitHub อาจเริ่มช้ากว่านี้ได้หลายนาที)
+  workflow_dispatch:        # กดรันเองได้จากแท็บ Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ดึงข้อมูลจาก ก.ล.ต. และสร้าง docs/data.js
+        env:
+          SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
+          SEC_API_KEY2: ${{ secrets.SEC_API_KEY2 }}
+        run: python scripts/update.py
+
+      - name: บันทึกข้อมูลใหม่กลับเข้า repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.js data
+          if git diff --cached --quiet; then
+            echo "ไม่มีข้อมูลเปลี่ยน"
+          else
+            git commit -m "อัปเดตข้อมูลกองทุน $(TZ=Asia/Bangkok date +%Y-%m-%d)"
+            git push
+          fi

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คัดกรองกองทุนรวมไทย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eceae4);--mute:light-dark(#5d5d58,#a9a79f);--con:light-dark(#d8d8d4,#33332f);--line:light-dark(#e6e6e2,#2c2c29);--acc:#ffe600;--accInk:#111;--neg:light-dark(#b3261e,#ff8a80);--pos:light-dark(#1d6b3a,#8fd4a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{padding:40px 0 24px;border-bottom:1px solid var(--line)}
+header .top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.01em}
+header p{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.stamp{font-size:14px;color:var(--mute);text-align:end}
+.stamp b{display:block;color:var(--ink);font-size:20px;font-weight:500}
+</style>
+<header><div class="wrap">
+ <div class="top">
+  <div>
+   <h1>คัดกรองกองทุนรวมไทย</h1>
+   <p>เทียบกองทุนที่ติดตาม <span id="nf">–</span> กองใน 4 หมวด ด้วยคะแนนที่คำนวณจากผลตอบแทน (รวมปันผล) ผลตอบแทนต่อความเสี่ยง ค่าธรรมเนียม ขนาดกอง และการร่วงหนักสุด ปรับน้ำหนักเกณฑ์ได้เอง ข้อมูลอัปเดตอัตโนมัติทุกเช้า</p>
+  </div>
+  <div class="stamp">ข้อมูล ณ<b id="upd">–</b><span id="navd"></span></div>
+ </div>
+</div></header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:none;min-height:48px;padding:0 16px;border:0;background:none;cursor:pointer;border-bottom:3px solid transparent;color:var(--mute)}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+</style>
+<nav class="tabs" aria-label="หมวดกองทุน"><div class="wrap" id="tabs" role="tablist"></div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;padding-block:32px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:6px}
+.hero .sub{color:var(--mute);margin:0 0 20px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:15px}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.bar .t{height:26px;background:var(--con);position:relative}
+.bar .f{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.bar.top .f{background:var(--acc)}
+.bar .s{text-align:end;font-variant-numeric:tabular-nums}
+.weights{background:var(--con);padding:20px;align-self:start}
+.weights h3{font-size:18px;margin-bottom:4px}
+.weights p{font-size:14px;color:var(--mute);margin:0 0 12px}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:4px 12px;align-items:center;margin-bottom:10px;font-size:15px}
+.w input{grid-column:1/-1;width:100%;accent-color:var(--ink);height:28px}
+.w output{text-align:end;font-variant-numeric:tabular-nums}
+.weights .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:none;cursor:pointer}
+.btn.on{background:var(--ink);color:var(--bg)}
+</style>
+<section class="wrap hero">
+ <div>
+  <h2 id="h2">–</h2>
+  <p class="sub" id="hsub"></p>
+  <div class="bars" id="bars"></div>
+ </div>
+ <aside class="weights" aria-label="น้ำหนักเกณฑ์">
+  <h3>น้ำหนักเกณฑ์</h3>
+  <p>คะแนนคิดเป็นเปอร์เซ็นไทล์ภายในหมวดเดียวกัน แล้วถ่วงน้ำหนักตามนี้</p>
+  <div id="wts"></div>
+  <div class="row"><button class="btn" id="reset" type="button">ค่าเริ่มต้น</button></div>
+ </aside>
+</section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 12px}
+.filters input{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);background:var(--bg);flex:1 1 220px}
+.filters .chips{display:flex;gap:6px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:end;vertical-align:top}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:start}
+th{font-weight:500;font-size:13px;color:var(--mute);white-space:nowrap;cursor:pointer;user-select:none}
+th[aria-sort] {color:var(--ink)}
+td .code{font-weight:700}
+td .nm{display:block;font-size:13px;color:var(--mute);max-width:28ch}
+td .code a{color:inherit;text-decoration-color:var(--con)}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+.sc{display:inline-block;min-width:2.6em;padding:2px 6px;text-align:center;font-weight:700}
+.sc.hi{background:var(--acc);color:var(--accInk)}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border:1px solid var(--line);margin-inline-start:4px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<section class="wrap" aria-label="ตารางกองทุน">
+ <div class="filters">
+  <input id="q" type="search" placeholder="ค้นหารหัสหรือชื่อกองทุน" aria-label="ค้นหากองทุน">
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="scroll">
+  <table class="stack" id="tbl">
+   <thead><tr id="thead"></tr></thead>
+   <tbody id="tbody"></tbody>
+  </table>
+ </div>
+ <p class="note" id="foot"></p>
+</section>
+
+<style>
+.method{margin-top:40px;background:var(--con);padding:32px 0 40px}
+.method .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+.method h2{font-size:26px;margin-bottom:16px}
+.method h3{font-size:17px;margin-bottom:6px;font-weight:700}
+.method p,.method li{font-size:15px;margin:0 0 8px}
+.method ul{padding-inline-start:18px;margin:0}
+.warn{border-inline-start:6px solid var(--acc);padding:12px 16px;background:var(--bg);margin-top:24px;font-size:15px}
+</style>
+<section class="method"><div class="wrap">
+ <h2>วิธีคิดคะแนน</h2>
+ <div class="g">
+  <div><h3>ผลตอบแทน</h3><p>คำนวณจาก NAV รายวันของ ก.ล.ต. โดยนำเงินปันผลกลับไปลงทุน ใช้ผลตอบแทน 3 ปี (ต่อปี) ถ้ากองอายุยังไม่ถึง 3 ปีใช้ 1 ปีแทน และติดป้าย “1Y” ไว้</p></div>
+  <div><h3>ผลตอบแทนต่อความเสี่ยง</h3><p>ผลตอบแทนหารด้วยความผันผวนรายปี (SD ของผลตอบแทนรายวัน) ช่วงเดียวกัน คล้าย Sharpe ratio แต่ไม่หักอัตราดอกเบี้ยปลอดความเสี่ยง</p></div>
+  <div><h3>ค่าธรรมเนียม</h3><p>ค่าธรรมเนียมขายที่เก็บจริง + ค่าใช้จ่ายรวมต่อปี (TER) จาก fund factsheet ถ้าไม่มี TER ใช้ค่าธรรมเนียมการจัดการแทน ยิ่งต่ำยิ่งได้คะแนนมาก</p></div>
+  <div><h3>ขนาดและการร่วงหนักสุด</h3><p>ครึ่งหนึ่งจากขนาดกองทุน (มูลค่าทรัพย์สินสุทธิ) อีกครึ่งจาก max drawdown ช่วง 3 ปี (หรือ 1 ปีถ้ากองยังใหม่) ยิ่งร่วงน้อยยิ่งได้คะแนนมาก</p></div>
+ </div>
+ <div class="warn"><b>ไม่ใช่คำแนะนำการลงทุน</b> หน้านี้จัดอันดับตามตัวเลขในอดีตเท่านั้น ผลการดำเนินงานในอดีตไม่ได้รับประกันผลในอนาคต อ่านหนังสือชี้ชวนและประเมินความเสี่ยงที่รับได้ก่อนตัดสินใจ กองลดหย่อนภาษีมีเงื่อนไขการถือครอง (RMF ถึงอายุ 55 และถือ ≥5 ปี, SSF ≥10 ปี, ThaiESG ≥5 ปี) ข้อมูลมาจาก SEC Open API ของสำนักงาน ก.ล.ต. ตัวเลขคำนวณเองจาก NAV จึงอาจต่างจากที่ บลจ. หรือเว็บอื่นแสดงเล็กน้อย และ NAV อาจล่าช้า 1–2 วันทำการ</div>
+</div></section>
+
+<script src="data.js"></script>
+<script>
+{
+const D=window.FUND_DATA||{funds:[],updated:''};
+const G=[
+ {id:'thai_eq',t:'หุ้นไทย',d:'กองหุ้นไทยและกองดัชนี SET50'},
+ {id:'foreign',t:'หุ้นต่างประเทศ',d:'หุ้นสหรัฐฯ โลก เทคโนโลยี จีน เกาหลี และทองคำ'},
+ {id:'debt',t:'ตราสารหนี้ / ตลาดเงิน',d:'ความเสี่ยงต่ำ เหมาะพักเงินหรือถือระยะสั้น'},
+ {id:'tax',t:'ลดหย่อนภาษี',d:'ThaiESG, RMF และ SSF'}];
+const W0={ret:30,rar:30,fee:20,size:20};
+const WL={ret:'ผลตอบแทน',rar:'ผลตอบแทน/ความเสี่ยง',fee:'ค่าธรรมเนียมต่ำ',size:'ขนาด + ร่วงน้อย'};
+let W={...W0},cur='thai_eq',sortK='score',sortD=-1,q='',sub='all';
+try{const s=JSON.parse(localStorage.getItem('fsW')||'null');if(s)W={...W0,...s};const c=localStorage.getItem('fsG');if(c&&G.some(g=>g.id===c))cur=c}catch(e){}
+if(G.some(g=>'#'+g.id===location.hash))cur=location.hash.slice(1);
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const taxType=c=>/ThaiESG/i.test(c)?'ThaiESG':/RMF/.test(c)?'RMF':/SSF/.test(c)?'SSF':'';
+const thd=s=>{if(!s)return '';const t=new Date(String(s).slice(0,10)+'T00:00:00');return isNaN(t)?String(s):t.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})};
+const pct=(arr,v,hi=true)=>{const xs=arr.filter(x=>x!=null);if(v==null||!xs.length)return null;const below=xs.filter(x=>hi?x<v:x>v).length,eq=xs.filter(x=>x===v).length;return (below+(eq-1)/2)/Math.max(1,xs.length-1)};
+
+function enrich(fs){
+ for(const f of fs){
+  f.retP=f.r3Y!=null?'3Y':f.r1Y!=null?'1Y':null;
+  f.ret=f.r3Y??f.r1Y;
+  const sd=f.r3Y!=null?f.sd3Y:f.sd1Y;
+  f.rar=(f.ret!=null&&sd)?f.ret/sd:null;
+  const run=f.ter??f.mf;f.fee=(run==null&&f.ff==null)?null:(f.ff||0)+(run||0);
+ }
+}
+enrich(D.funds);
+
+function score(fs){
+ const R=fs.map(f=>f.ret),A=fs.map(f=>f.rar),F=fs.map(f=>f.fee),S=fs.map(f=>f.aum?Math.log10(f.aum):null),M=fs.map(f=>f.mdd);
+ const T=Object.values(W).reduce((a,b)=>a+b,0)||1;
+ for(const f of fs){
+  const parts={ret:pct(R,f.ret),rar:pct(A,f.rar),fee:pct(F,f.fee,false),size:null};
+  const sz=pct(S,f.aum?Math.log10(f.aum):null),rr=pct(M,f.mdd);
+  parts.size=sz!=null&&rr!=null?(sz+rr)/2:(sz??rr);
+  let s=0,w=0;for(const k in parts){if(parts[k]!=null){s+=parts[k]*W[k];w+=W[k]}}
+  f.parts=parts;f.score=w?Math.round(100*s/w):null;
+ }
+}
+
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>v==null?'–':v.toFixed(d);
+const pc=v=>v==null?'–':`<span class="${v<0?'neg':'pos'}">${v>0?'+':''}${v.toFixed(2)}%</span>`;
+const aum=v=>v==null?'–':v>=1e9?(v/1e9).toFixed(1)+' พันล.':(v/1e6).toFixed(0)+' ล.';
+
+const COLS=[
+ {k:'score',t:'คะแนน'},
+ {k:'c',t:'กองทุน'},
+ {k:'rYTD',t:'YTD'},
+ {k:'r1Y',t:'1 ปี'},
+ {k:'r3Y',t:'3 ปี/ปี'},
+ {k:'r5Y',t:'5 ปี/ปี'},
+ {k:'sdX',t:'SD'},
+ {k:'mdd',t:'ร่วงหนักสุด'},
+ {k:'rar',t:'ผลตอบแทน/SD'},
+ {k:'fee',t:'ค่าธรรมเนียม %'},
+ {k:'aum',t:'ขนาด (บาท)'},
+ {k:'risk',t:'ความเสี่ยง'}];
+
+function render(){
+ const g=G.find(x=>x.id===cur);
+ $('tabs').innerHTML=G.map(x=>`<button role="tab" type="button" data-g="${x.id}" aria-selected="${x.id===cur}">${x.t}</button>`).join('');
+ let fs=D.funds.filter(f=>f.g===cur);
+ if(cur==='tax'&&sub!=='all')fs=fs.filter(f=>taxType(f.c)===sub);
+ score(fs);
+ for(const f of fs)f.sdX=f.r3Y!=null?f.sd3Y:f.sd1Y;
+ const ranked=[...fs].sort((a,b)=>(b.score??-1)-(a.score??-1));
+ $('h2').textContent=ranked[0]?`${g.t}: ${ranked[0].c} ได้คะแนนสูงสุดตามเกณฑ์ปัจจุบัน`:g.t;
+ $('hsub').textContent=`${g.d} · ${fs.length} กอง · คะแนน 0–100 เทียบกันภายในหมวด`;
+ const mx=Math.max(1,...ranked.map(f=>f.score||0));
+ $('bars').innerHTML=ranked.slice(0,8).map((f,i)=>`<div class="bar${i<3?' top':''}"><span class="n" title="${esc(f.name)}">${esc(f.c)}</span><span class="t"><span class="f" style="width:${(f.score||0)/mx*100}%"></span></span><span class="s">${f.score??'–'}</span></div>`).join('');
+ $('chips').innerHTML=cur==='tax'?['all','ThaiESG','RMF','SSF'].map(s=>`<button type="button" class="btn${s===sub?' on':''}" data-sub="${s}">${s==='all'?'ทั้งหมด':s}</button>`).join(''):'';
+ const qq=q.trim().toLowerCase();
+ let rows=fs.filter(f=>!qq||f.c.toLowerCase().includes(qq)||(f.name||'').toLowerCase().includes(qq));
+ rows.sort((a,b)=>{let x=a[sortK],y=b[sortK];if(typeof x==='string'||typeof y==='string')return sortD*String(x).localeCompare(String(y));if(x==null)return 1;if(y==null)return -1;return sortD*(x-y)});
+ const top3=new Set(ranked.slice(0,3).map(f=>f.c));
+ $('thead').innerHTML=COLS.map(c=>`<th data-k="${c.k}"${c.k===sortK?` aria-sort="${sortD>0?'ascending':'descending'}"`:''}>${c.t}${c.k===sortK?(sortD>0?' ↑':' ↓'):''}</th>`).join('');
+ $('tbody').innerHTML=rows.map(f=>`<tr>
+  <td><span class="sc${top3.has(f.c)?' hi':''}">${f.score??'–'}</span></td>
+  <td><span class="code">${esc(f.c)}</span>${cur==='tax'?`<span class="tag">${taxType(f.c)}</span>`:''}${f.retP==='1Y'?'<span class="tag">1Y</span>':''}<span class="nm">${esc(f.name)} · ${esc(f.amc)} · ${esc(f.cat)}</span></td>
+  <td>${pc(f.rYTD)}</td><td>${pc(f.r1Y)}</td><td>${pc(f.r3Y)}</td><td>${pc(f.r5Y)}</td>
+  <td>${f.sdX==null?'–':f.sdX.toFixed(2)+'%'}</td>
+  <td>${f.mdd==null?'–':`<span class="neg">${f.mdd.toFixed(1)}%</span>`}</td>
+  <td>${fmt(f.rar)}</td>
+  <td>${f.fee==null?'–':f.fee.toFixed(2)}</td>
+  <td>${aum(f.aum)}</td>
+  <td>${f.risk??'–'}</td></tr>`).join('');
+ $('foot').textContent=`NAV ล่าสุดของกองในหมวดนี้ ณ ${[...new Set(fs.map(f=>f.dt).filter(Boolean))].sort().map(thd).join(', ')} · ผลตอบแทนรวมปันผล 3 และ 5 ปีเป็นค่าต่อปี · คลิกหัวตารางเพื่อเรียง`+((D.errors||[]).length?` · ข้อมูลรอบนี้ขาด ${D.errors.length} กอง: ${D.errors.map(e=>e.split(':')[0]).join(', ')}`:'');
+}
+function renderW(){$('wts').innerHTML=Object.keys(W0).map(k=>`<label class="w" for="w_${k}"><span>${WL[k]}</span><output id="o_${k}">${W[k]}</output><input type="range" id="w_${k}" data-w="${k}" min="0" max="60" step="5" value="${W[k]}"></label>`).join('')}
+
+$('upd').textContent=D.updated?thd(D.updated)+' '+String(D.updated).slice(11,16):'ยังไม่มีข้อมูล';
+$('navd').textContent='แหล่งข้อมูล: SEC Open API (ก.ล.ต.)';$('nf').textContent=D.funds.length;
+
+renderW();render();
+if(!D.funds.length){$('h2').textContent='ยังไม่มีข้อมูล';$('hsub').textContent='รอให้ GitHub Actions รันครั้งแรก (ดูขั้นตอนใน README)'}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-g]');if(t){cur=t.dataset.g;sub='all';sortK='score';sortD=-1;try{localStorage.setItem('fsG',cur)}catch(_){}history.replaceState(null,'','#'+cur);render();return}
+ const s=e.target.closest('[data-sub]');if(s){sub=s.dataset.sub;render();return}
+ const h=e.target.closest('th[data-k]');if(h){const k=h.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='c'||k==='fee'||k==='sdX'||k==='risk'?1:-1}render();return}
+});
+$('reset').addEventListener('click',()=>{W={...W0};try{localStorage.setItem('fsW',JSON.stringify(W))}catch(_){}renderW();render()});
+document.addEventListener('input',e=>{
+ if(e.target.id==='q'){q=e.target.value;render();return}
+ const k=e.target.dataset.w;if(!k)return;W[k]=+e.target.value;try{localStorage.setItem('fsW',JSON.stringify(W))}catch(_){}
+ $('o_'+k).textContent=W[k];render();
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(G.some(g=>g.id===h)){cur=h;render()}});
+}
+</script>
+</body>
+</html>
