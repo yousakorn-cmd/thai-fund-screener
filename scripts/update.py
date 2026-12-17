@@ -464,7 +464,26 @@ def main():
     resolved = jload(res_p, {})
     funds, errors = [], []
     limit = int(os.environ.get("FUNDS_LIMIT") or 0)
-    for g, codes in cfg["groups"].items():
+    search = [x.strip() for x in (os.environ.get("SEARCH") or "").split(",") if x.strip()]
+    if search:   # โหมดค้นหาชื่อกอง: พิมพ์รายการโครงการที่ตรงคำค้น แล้วจบ
+        for q in search:
+            rows = get_all("/v2/fund/general-info/profiles", {"project_info": q}, max_pages=10)
+            log(f"== ค้นหา '{q}': {len(rows)} แถว")
+            seen = set()
+            for r in rows:
+                if (r.get("cancel_date") or "").strip():
+                    continue
+                k = (r.get("proj_id"), r.get("fund_class_name"))
+                if k in seen:
+                    continue
+                seen.add(k)
+                cls = (r.get("fund_class_name") or "").strip() or "main"
+                ok = "NAV" if "&" not in cls and nav_probe(r["proj_id"], cls) else "-"
+                log(f"   {ok:3} {r.get('proj_abbr_name')} | class={cls} | {r.get('proj_id')} | {(r.get('proj_name_th') or '')[:60]}")
+        return
+    only = [x.strip() for x in (os.environ.get("CODES") or "").split(",") if x.strip()]
+    groups = {"test": only} if only else cfg["groups"]
+    for g, codes in groups.items():
         for code in (codes[:limit] if limit else codes):
             try:
                 ref = resolved.get(code) if code not in overrides else None
@@ -498,8 +517,8 @@ def main():
             except Exception as e:  # กองเดียวพังไม่ให้ทั้งรอบพัง
                 errors.append(f"{code}: {type(e).__name__}: {e}")
                 log("!!", errors[-1])
-    total = sum(min(len(v), limit) if limit else len(v) for v in cfg["groups"].values())
-    if limit:
+    total = sum(min(len(v), limit) if limit else len(v) for v in groups.values())
+    if limit or only:
         log(f"\nโหมดทดสอบ: {len(funds)}/{total} กอง ไม่เขียน docs/data.js")
         for f in funds:
             log(f"  {f['c']}: NAV {f['nav']} @ {f['dt']} ff={f['ff']} mf={f['mf']} ter={f['ter']} risk={f['risk']} 1Y={f.get('r1Y')} 3Y={f.get('r3Y')} sd3Y={f.get('sd3Y')} mdd={f.get('mdd')}")

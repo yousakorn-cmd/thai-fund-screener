@@ -9,6 +9,14 @@ on:
         description: "โหมดทดสอบ (ดึงแค่หมวดละ 1 กอง ไม่บันทึก)"
         type: boolean
         default: false
+      search:
+        description: "ค้นหาชื่อกองใน ก.ล.ต. (คั่นด้วย , ) — ใส่แล้วจะแค่ค้นหา ไม่อัปเดต"
+        type: string
+        default: ""
+      codes:
+        description: "ทดสอบเฉพาะรหัสกองเหล่านี้ (คั่นด้วย , ) — ไม่บันทึก"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -34,10 +42,12 @@ jobs:
           SEC_API_KEY2: ${{ secrets.SEC_API_KEY2 }}
           DEBUG: ${{ inputs.debug && '1' || '' }}
           FUNDS_LIMIT: ${{ inputs.debug && '1' || '' }}
+          SEARCH: ${{ inputs.search }}
+          CODES: ${{ inputs.codes }}
         run: python scripts/update.py
 
       - name: บันทึกข้อมูลใหม่กลับเข้า repo
-        if: ${{ !inputs.debug }}
+        if: ${{ !inputs.debug && !inputs.search && !inputs.codes }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
